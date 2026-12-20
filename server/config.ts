@@ -1038,11 +1038,19 @@ export function instanceOwnsRouting(
   const ownUrl = (...workspace: Array<string | undefined>) => own(config.url)
     && !workspace.some((url) => url !== undefined && sameUrl(config.url as string, url));
   const compatKeyEnv = routingDefaults?.apiKeyEnv ?? "OPENAI_COMPAT_API_KEY";
+  // A provider with its own server credential (not one backed by this app's OpenAI/OpenRouter config)
+  // must never inherit the generic OpenAI-compatible workspace key or endpoint.
+  const hasDedicatedProviderCredential = Boolean(
+    routingDefaults?.apiKeyEnv &&
+    routingDefaults.apiKeyEnv !== "OPENAI_COMPAT_API_KEY" &&
+    routingDefaults.apiKeyEnv !== "OMB_OPENAI_API_KEY" &&
+    routingDefaults.apiKeyEnv !== "OMB_OPENROUTER_API_KEY",
+  );
   switch (entry.driver) {
     case "claudeAgent":
       return claudeInstanceOwnsRouting(entry.environment);
     case "openai-compat":
-      return own(config.key) || own(entry.environment?.OPENAI_COMPAT_API_KEY)
+      return hasDedicatedProviderCredential || own(config.key) || own(entry.environment?.OPENAI_COMPAT_API_KEY)
         || own(entry.environment?.[compatKeyEnv])
         || (own(config.apiKeyEnv) && config.apiKeyEnv !== compatKeyEnv)
         || ownUrl(routingDefaults?.url || cfg.openaiCompat?.url || process.env.OPENAI_COMPAT_URL || "https://openrouter.ai/api/v1");
