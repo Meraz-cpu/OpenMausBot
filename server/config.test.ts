@@ -2472,6 +2472,14 @@ describe("changedInstanceIds", () => {
     const fleet = instanceConfigs({});
     const compat = (env: Record<string, string>) => changedInstanceIds(engineLaunches(fleet, {}), engineLaunches(fleet, env));
     expect(compat({ OPENAI_COMPAT_URL: "https://compat.example/v1" })).toEqual(["openaiCompat"]);
+    const routed = instanceConfigs({ openaiCompat: { key: "workspace-key", url: "https://compat.example/v1" } });
+    expect(routed.experiential?.config).toMatchObject({
+      url: "https://api.experientiallabs.ai/v1",
+      apiKeyEnv: "EXPLABS_API_KEY",
+      managedModels: ["gpt-6.3-astra"],
+    });
+    expect(routed.experiential?.environment?.OPENAI_COMPAT_API_KEY).toBeUndefined();
+    expect(routed.experiential?.environment?.OPENAI_COMPAT_URL).toBeUndefined();
     expect(compat({ OMB_OPENAI_API_KEY: "o" })).toEqual(["openai"]);
     expect(compat({ BOX_TOKEN: "boat", COMPOSIO_API_KEY: "c" })).toEqual([]);
   });
