@@ -21,6 +21,6 @@ describe("Experiential Labs model connection", () => {
     };
     expect(API_KEY_FLEET[EXPERIENTIAL_API_INSTANCE]).toEqual(expected);
     expect(DEFAULT_FLEET[EXPERIENTIAL_API_INSTANCE]).toEqual(expected);
-    expect(PRODUCT_FLEET_ADDITIONS[EXPERIENTIAL_API_INSTANCE]).toEqual(expected);
+    expect(PRODUCT_FLEET_ADDITIONS).toHaveProperty(EXPERIENTIAL_API_INSTANCE, expected);
   });
 });
