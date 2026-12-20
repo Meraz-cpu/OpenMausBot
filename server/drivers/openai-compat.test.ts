@@ -1709,13 +1709,14 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
 
 
 
+
 describe("Experiential Labs GPT-6.3 Astra route", () => {
   it("sends the exact model through the hosted Chat Completions endpoint with streaming enabled", async () => {
     const requests: Array<{ url: string; init?: RequestInit }> = [];
     vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
       requests.push({ url: String(input), init });
       return new Response(
-        `data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: "ok" }, finish_reason: "stop" }] })}\\n\\ndata: [DONE]\\n\\n`,
+        `data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: "ok" }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n`,
         { headers: { "content-type": "text/event-stream" } },
       );
     }));
