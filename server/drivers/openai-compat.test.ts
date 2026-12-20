@@ -1707,3 +1707,46 @@ describe("opt-in custom OpenAI-compatible request headers", () => {
   }, 20_000);
 });
 
+
+
+describe("Experiential Labs GPT-6.3 Astra route", () => {
+  it("sends the exact model through the hosted Chat Completions endpoint with streaming enabled", async () => {
+    const requests: Array<{ url: string; init?: RequestInit }> = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      requests.push({ url: String(input), init });
+      return new Response(
+        `data: ${JSON.stringify({ choices: [{ index: 0, delta: { content: "ok" }, finish_reason: "stop" }] })}\\n\\ndata: [DONE]\\n\\n`,
+        { headers: { "content-type": "text/event-stream" } },
+      );
+    }));
+    const instance = await OpenAICompatDriver.create({
+      instanceId: "experiential",
+      displayName: "Experiential Labs",
+      enabled: true,
+      config: OpenAICompatDriver.decodeConfig({
+        url: "https://api.experientiallabs.ai/v1",
+        apiKeyEnv: "EXPLABS_API_KEY",
+        catalog: "openai",
+        managedModels: ["gpt-6.3-astra"],
+      }),
+      environment: { EXPLABS_API_KEY: "xpl-test-key" },
+    });
+    const recorder = recordEvents(instance.adapter);
+    try {
+      expect(instance.models).toMatchObject({
+        default: "gpt-6.3-astra",
+        options: [{ id: "gpt-6.3-astra" }],
+      });
+      await instance.adapter.sendTurn({ threadId: "experiential-astra", text: "reply with ok" });
+      await recorder.until((event) => event.type === "turn.completed");
+      expect(requests).toHaveLength(1);
+      expect(requests[0]!.url).toBe("https://api.experientiallabs.ai/v1/chat/completions");
+      expect(new Headers(requests[0]!.init?.headers).get("authorization")).toBe("Bearer xpl-test-key");
+      const body = JSON.parse(String(requests[0]!.init?.body)) as Record<string, unknown>;
+      expect(body).toMatchObject({ model: "gpt-6.3-astra", stream: true });
+    } finally {
+      recorder.stop();
+      await instance.dispose();
+    }
+  });
+});

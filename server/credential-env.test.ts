@@ -3,7 +3,7 @@ import { PROVIDER_CREDENTIAL_ENV, stripCredentialEnv, stripWorkspaceCredentialEn
 
 describe("credential env strippers", () => {
   it("drop a secret in every spelling a copied Windows environment can keep", () => {
-    const env: Record<string, string | undefined> = { openai_api_key: "a", Anthropic_Api_Key: "b", ANTHROPIC_API_KEY: "c", PATH: "/bin", openai_api_key_hint: "kept" };
+    const env: Record<string, string | undefined> = { openai_api_key: "a", Anthropic_Api_Key: "b", ANTHROPIC_API_KEY: "c", EXPLABS_API_KEY: "xpl-secret", PATH: "/bin", openai_api_key_hint: "kept" };
     stripCredentialEnv(env, PROVIDER_CREDENTIAL_ENV);
     expect(env).toEqual({ PATH: "/bin", openai_api_key_hint: "kept" });
   });
@@ -15,7 +15,7 @@ describe("credential env strippers", () => {
   });
 
   it("workspace credentials go in any casing, control-plane ones as before", () => {
-    const env: Record<string, string | undefined> = { Xai_Api_Key: "x", omb_openrouter_api_key: "o", omb_cloud_ai_token: "t", HOME: "/h" };
+    const env: Record<string, string | undefined> = { Xai_Api_Key: "x", omb_openrouter_api_key: "o", EXPLABS_API_KEY: "xpl-secret", omb_cloud_ai_token: "t", HOME: "/h" };
     stripWorkspaceCredentialEnv(env);
     expect(env).toEqual({ HOME: "/h" });
   });
