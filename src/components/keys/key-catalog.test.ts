@@ -7,6 +7,7 @@ import { CREDENTIAL_TARGETS, credentialConfigPatch, desktopCredentialSlot, isCon
 import { KEY_CATALOG, KEY_SECTIONS, keyEntry, keyForInstance, keyHidden, keyMatches, looksLikeOtherKey, savedState, shownKeyEntry, type KeyId } from "./key-catalog";
 
 const NOT_A_PERSONS_KEY: Record<string, string> = {
+  EXPLABS_API_KEY: "the Experiential Labs provider key supplied to the server process, not a browser or workspace key",
   OMB_ANTHROPIC_API_URL: "the address the Anthropic key goes to, set by a hosted install",
   OMB_HOSTED_MODEL_TOKEN: "a hosted install's model token",
   OMB_HOSTED_MODELS: "a hosted install's model list",
