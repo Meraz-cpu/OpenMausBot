@@ -3,13 +3,23 @@
 import type { InstanceConfig, InstanceConfigMap } from "./contracts.ts";
 
 export const OPENAI_API_INSTANCE = "openai";
+export const EXPERIENTIAL_API_INSTANCE = "experiential";
 export const OPENROUTER_API_INSTANCE = "openrouter";
 export const XAI_API_INSTANCE = "xaiApi";
 export const CLAUDE_API_INSTANCE = "claudeApi";
-export const API_KEY_FLEET: InstanceConfigMap = {
+export const API_KEY_FLEET: Record<string, InstanceConfig> = {
   [OPENAI_API_INSTANCE]: {
     driver: "openai-compat", displayName: "OpenAI", access: "api", icon: { kind: "preset", preset: "openai" },
     config: { url: "https://api.openai.com/v1", apiKeyEnv: "OMB_OPENAI_API_KEY", catalog: "openai" },
+  },
+  [EXPERIENTIAL_API_INSTANCE]: {
+    driver: "openai-compat", displayName: "Experiential Labs", access: "api",
+    config: {
+      url: "https://api.experientiallabs.ai/v1",
+      apiKeyEnv: "EXPLABS_API_KEY",
+      catalog: "openai",
+      managedModels: ["gpt-6.3-astra"],
+    },
   },
   [CLAUDE_API_INSTANCE]: {
     driver: "claudeAgent", displayName: "Claude (API key)", access: "api", icon: { kind: "preset", preset: "anthropic" },
@@ -69,7 +79,7 @@ const CUSTOM_ONLY = {
 } as const;
 
 /** Added to a saved fleet that holds a product engine (claude, grok or codex), when it lacks them. */
-export const PRODUCT_FLEET_ADDITIONS = {
+export const PRODUCT_FLEET_ADDITIONS: Record<string, InstanceConfig> = {
   grokBuild: { driver: "grokBuild" },
   grok: { driver: "grokAgent" },
   chatgpt: { driver: "codex", displayName: "ChatGPT plan", config: { authMode: "chatgpt-plan" } },

@@ -57,6 +57,8 @@ services:
       # The licence, when .env sets it. A license.key in the data folder (/data/.openmausbot)
       # is read first, and both are read again while the server runs.
       OMB_LICENSE_KEY:
+      # Server-side OpenAI-compatible gateway credential for Experiential Labs.
+      EXPLABS_API_KEY:
       # Raises the most bots one workspace holds from 100, up to 10000, when .env sets it
       # (docs/self-hosting.md, "How many bots").
       OMB_MAX_WORKSPACE_BOTS:
